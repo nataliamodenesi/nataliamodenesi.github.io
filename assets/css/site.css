@@ -382,17 +382,17 @@ ul{padding-left:1.2em}
 }
 
 /* ---------- Revelar ao rolar ---------- */
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.js .reveal.is-in{opacity:1;transform:none}
-.js .reveal[data-delay="1"]{transition-delay:.1s}
-.js .reveal[data-delay="2"]{transition-delay:.2s}
-.js .reveal[data-delay="3"]{transition-delay:.3s}
+.reveal-ready .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal-ready .reveal.is-in{opacity:1;transform:none}
+.reveal-ready .reveal[data-delay="1"]{transition-delay:.1s}
+.reveal-ready .reveal[data-delay="2"]{transition-delay:.2s}
+.reveal-ready .reveal[data-delay="3"]{transition-delay:.3s}
 
 /* ---------- Movimento reduzido ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .js .reveal{opacity:1;transform:none}
+  .reveal-ready .reveal{opacity:1;transform:none}
   .btn--shine::after,.cta-halo::before,.wa-float__btn::before,.wa-float__btn::after{display:none}
 }
 

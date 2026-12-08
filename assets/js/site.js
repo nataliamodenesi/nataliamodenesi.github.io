@@ -48,7 +48,12 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
+    /* o que já está na tela fica visível; só então o CSS de revelação é ativado */
+    reveals.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in");
+      else io.observe(el);
+    });
+    document.documentElement.classList.add("reveal-ready");
     /* se o foco do teclado chegar a um elemento ainda oculto, mostra na hora */
     document.addEventListener("focusin", function (e) {
       var r = e.target.closest && e.target.closest(".reveal");
@@ -102,11 +107,14 @@
       showTimer = setTimeout(function () {
         showTimer = null;
         if (!desktop.matches) return;
-        seen = true;
         bubble.hidden = false;
-        requestAnimationFrame(function () { bubble.classList.add("is-visible"); });
-        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
-        scheduleHide();
+        requestAnimationFrame(function () {
+          if (!desktop.matches) { bubble.hidden = true; return; }
+          bubble.classList.add("is-visible");
+          seen = true;
+          try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+          scheduleHide();
+        });
       }, 9000);
     };
     var onChange = function () {
