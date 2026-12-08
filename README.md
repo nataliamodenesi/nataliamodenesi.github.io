@@ -1,2 +1,2 @@
-# natalia.github.io
+# nataliamodenesi.github.io
 Natália Modenesi Psicologia e Terapias

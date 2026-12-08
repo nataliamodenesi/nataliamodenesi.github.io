@@ -305,7 +305,12 @@ ul{padding-left:1.2em}
 .therapy{padding:30px;border-radius:var(--radius);background:var(--paper);border:1px solid var(--line)}
 .therapy h3{font-size:1.6rem;margin-bottom:.35em}
 .therapy p{color:var(--muted);margin-bottom:.8em}
-.therapy .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--caramel-700);margin-bottom:10px}
+.therapy .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--caramel-700);margin-bottom:4px}
+.therapy__head{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.therapy__head h3{margin-bottom:0}
+.therapy__head > div{min-width:0;overflow-wrap:anywhere}
+.therapy__img{flex:none;width:76px;height:76px}
+@media (max-width:420px){.therapy{padding:24px}.therapy__head{gap:14px}.therapy__img{width:64px;height:64px}}
 @media (max-width:760px){.therapy-grid{grid-template-columns:1fr}}
 
 /* ---------- Contato ---------- */
