@@ -32,12 +32,13 @@
     document.addEventListener("click", function (e) {
       if (isOpen() && !nav.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
     });
-    /* fecha quando o foco sai do menu (ex.: Tab depois do último link) */
-    nav.addEventListener("focusout", function (e) {
-      var next = e.relatedTarget;
-      if (isOpen() && next && !nav.contains(next) && next !== toggle) setMenu(false);
+    /* fecha quando o foco vai para fora do botão e do menu (Tab ou Shift+Tab) */
+    document.addEventListener("focusin", function (e) {
+      if (isOpen() && !nav.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
     });
     window.addEventListener("resize", function () { if (isOpen() && mq("(min-width: 981px)")) setMenu(false); });
+    /* só agora o menu passa a ser recolhível; se o script falhar, os links ficam visíveis */
+    document.documentElement.classList.add("menu-ready");
   }
 
   /* Revelar ao rolar (conteúdo abaixo da primeira tela) */
@@ -51,7 +52,7 @@
     /* se o foco do teclado chegar a um elemento ainda oculto, mostra na hora */
     document.addEventListener("focusin", function (e) {
       var r = e.target.closest && e.target.closest(".reveal");
-      if (r) r.classList.add("is-in");
+      if (r && !r.classList.contains("is-in")) { r.classList.add("is-instant", "is-in"); }
     });
   } else {
     showAll();
@@ -62,21 +63,26 @@
   if (bar) {
     bar.removeAttribute("hidden");
     var primary = document.querySelector('[data-cta="hero"],[data-cta$="-topo"],[data-cta="contato-card"]');
-    var headerH = header ? header.offsetHeight : 76;
-    if (primary && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        var en = entries[0];
-        bar.classList.toggle("is-visible", !en.isIntersecting && en.boundingClientRect.top < headerH);
-      }, { rootMargin: "-" + headerH + "px 0px 0px 0px" }).observe(primary);
-    } else {
-      bar.classList.add("is-visible");
-    }
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      if (!primary) { bar.classList.add("is-visible"); return; }
+      var headerH = header ? header.offsetHeight : 76;
+      /* mostra quando o botão principal já passou para cima, por baixo do cabeçalho */
+      bar.classList.toggle("is-visible", primary.getBoundingClientRect().bottom < headerH);
+    };
+    var request = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    update();
   }
 
   /* Balão do WhatsApp (só no computador): uma vez por visita, fechável */
   var bubble = document.querySelector(".wa-float__bubble");
   var waBtn = document.querySelector(".wa-float__btn");
-  if (bubble && mq("(min-width: 761px)")) {
+  if (bubble && window.matchMedia) {
+    var desktop = window.matchMedia("(min-width: 761px)");
+    var showTimer = null;
     var KEY = "nm-bubble-seen", seen = false, hideTimer;
     try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
     var engaged = function () { return bubble.matches(":hover") || bubble.contains(document.activeElement); };
@@ -91,14 +97,24 @@
       clearTimeout(hideTimer);
       hideTimer = setTimeout(function () { engaged() ? scheduleHide() : hide(false); }, 12000);
     };
-    if (!seen) {
-      setTimeout(function () {
+    var schedule = function () {
+      if (seen || showTimer || !desktop.matches) return;
+      showTimer = setTimeout(function () {
+        showTimer = null;
+        if (!desktop.matches) return;
+        seen = true;
         bubble.hidden = false;
         requestAnimationFrame(function () { bubble.classList.add("is-visible"); });
         try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
         scheduleHide();
       }, 9000);
-    }
+    };
+    var onChange = function () {
+      if (desktop.matches) { schedule(); }
+      else { clearTimeout(showTimer); showTimer = null; if (bubble.classList.contains("is-visible")) hide(false); }
+    };
+    if (desktop.addEventListener) desktop.addEventListener("change", onChange); else if (desktop.addListener) desktop.addListener(onChange);
+    schedule();
     var closeBtn = bubble.querySelector(".wa-float__close");
     if (closeBtn) closeBtn.addEventListener("click", function () { hide(true); });
     document.addEventListener("keydown", function (e) {
@@ -131,7 +147,10 @@
     };
     var stop = function (done) {
       clear(); running = false;
-      if (circle) circle.style.transitionDuration = "";
+      if (circle) {
+        circle.style.transitionDuration = ".6s";
+        setTimeout(function () { if (!running) circle.style.transitionDuration = ""; }, 700);
+      }
       box.classList.remove("is-in", "is-hold", "is-out");
       label.innerHTML = done ? "Muito bem.<small>Como você se sente?</small>" : "Pronto(a)?<small>cerca de 1 minuto</small>";
       if (live) live.textContent = done ? "Exercício concluído." : "Exercício interrompido.";
